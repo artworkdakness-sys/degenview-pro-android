@@ -17,14 +17,18 @@ jobs:
       - name: Prepare Android ARM64
         run: |
           rustup target add aarch64-linux-android --toolchain stable
-          ndk=$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
+          ndk=$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin
           test -x "$ndk/aarch64-linux-android28-clang"
           echo "$ndk" >> "$GITHUB_PATH"
-      - name: Check the genuine desktop library including UI, Pine and market services
+      - name: Stage native desktop source
+        run: python3 android/desktop.py
+      - name: Compile DegenViewApp and verify native APK
+        run: bash android/build.sh
         env:
-          CC_aarch64_linux_android: aarch64-linux-android28-clang
-          CXX_aarch64_linux_android: aarch64-linux-android28-clang++
-          AR_aarch64_linux_android: llvm-ar
-          CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER: aarch64-linux-android28-clang
-        run: |
-          cargo +stable check -p degenview --lib --target aarch64-linux-android --features winit/android-native-activity --keep-going --message-format short
+          CARGO_BUILD_JOBS: 3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DegenView-Pro-Desktop-ARM64
+          path: android/out/DegenView-Pro.apk
+          if-no-files-found: error
