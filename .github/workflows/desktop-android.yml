@@ -23,6 +23,8 @@ jobs:
           echo "$ndk" >> "$GITHUB_PATH"
       - name: Stage native desktop source
         run: python3 android/desktop.py
+      - name: Test and stage physical mouse support
+        run: python3 android/mouse.py
       - name: Compile DegenViewApp and verify native APK
         run: bash android/build.sh
         env:
