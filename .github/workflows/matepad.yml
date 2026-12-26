@@ -15,7 +15,7 @@ jobs:
         run: |
           rustup update stable --no-self-update
           rustup target add aarch64-linux-android --toolchain stable
-          sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358"
       - name: Compile and verify APK
         run: bash android/build.sh
       - uses: actions/upload-artifact@v4
